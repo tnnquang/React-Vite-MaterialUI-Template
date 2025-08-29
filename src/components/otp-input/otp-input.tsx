@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useMediaQuery } from '@mui/material'
-import type { SxProps, Theme } from '@mui/material'
+import { useMediaQuery } from '@/components/mui'
+import type { SxProps, Theme } from '@/components/mui'
 
 import { Box, InputBase, styled, TextField, Typography, useTheme } from '../mui'
 

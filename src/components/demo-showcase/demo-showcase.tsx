@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Box, Stack } from '@/components/mui'
 import { Button, Paper, Typography } from '@/components/mui'
 
+import { MdInbox } from '@/components/icons'
+
 import { ConfirmationDialog } from '../confirmation-dialog/confirmation-dialog'
 import { DataTable } from '../data-table/data-table'
 import type { DataTableColumn } from '../data-table/data-table'
@@ -83,7 +85,7 @@ export function DemoShowcase() {
           <EmptyState
             title='No items found'
             description='Try adjusting your search criteria or add some items to get started.'
-            icon='📭'
+            icon={<MdInbox size={48} style={{ color: 'rgba(0, 0, 0, 0.3)' }} />}
             action={{
               label: 'Add Item',
               onClick: () => console.log('Add item clicked')

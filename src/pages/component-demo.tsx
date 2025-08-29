@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { AdvancedFeaturesDemo } from '../components/advanced-features-demo/advanced-features-demo'
 import {
   Alert,
   Box,
@@ -326,6 +327,9 @@ export function ComponentDemoPage() {
             </Stack>
           </CardContent>
         </Card>
+
+        {/* Advanced Features Demo */}
+        <AdvancedFeaturesDemo />
       </Stack>
     </Container>
   )

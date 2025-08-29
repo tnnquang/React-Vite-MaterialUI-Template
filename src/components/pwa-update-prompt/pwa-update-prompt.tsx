@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
-import { Alert, Button, Snackbar } from '@mui/material'
+import { Alert, Button, Snackbar } from '@/components/mui'
 
-import { usePWA } from '../../hooks'
+import { usePWA } from '@/hooks'
 
 interface PWAUpdatePromptProps {
   onUpdateStart?: () => void

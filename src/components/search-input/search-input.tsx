@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { IconButton, InputAdornment, TextField } from '@/components/mui'
 
+import { MdClose, MdSearch } from '@/components/icons'
+
 interface SearchInputProps {
   value?: string
   placeholder?: string
@@ -57,11 +59,15 @@ export function SearchInput({
       size={size}
       variant='outlined'
       InputProps={{
-        startAdornment: <InputAdornment position='start'>🔍</InputAdornment>,
+        startAdornment: (
+          <InputAdornment position='start'>
+            <MdSearch size={20} style={{ color: 'rgba(0, 0, 0, 0.54)' }} />
+          </InputAdornment>
+        ),
         endAdornment: searchValue && (
           <InputAdornment position='end'>
             <IconButton onClick={handleClear} customSize='small'>
-              ✕
+              <MdClose size={16} />
             </IconButton>
           </InputAdornment>
         )

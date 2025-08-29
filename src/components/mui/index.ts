@@ -108,11 +108,17 @@ export { Chip, type ChipProps } from './Chip'
 export { Divider, type DividerProps } from './Divider'
 export { Tooltip, type TooltipProps } from './Tooltip'
 export { Skeleton, type SkeletonProps } from './Skeleton'
+export { default as CssBaseline } from './CssBaseline'
+export type { CssBaselineProps } from './CssBaseline'
+export { default as Snackbar } from './Snackbar'
+export type { SnackbarProps } from './Snackbar'
+export { Tag, type TagProps } from './Tag'
 
 // Theme and Styling (these are utilities, not components)
 export { useTheme } from '@mui/material/styles'
 export { styled } from './Styled'
 export type { Theme, SxProps } from '@mui/material/styles'
+export * from './Theme'
 
 // Hooks
 export { useMediaQuery, type Breakpoint } from './Hooks'

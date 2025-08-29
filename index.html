@@ -1,10 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
+    <meta name="description" content="Modern React application with Vite, MaterialUI, and TypeScript" />
+    <meta name="keywords" content="React, Vite, MaterialUI, TypeScript, PWA" />
+    <meta name="author" content="React Vite MaterialUI Template" />
+
+    <!-- Theme color will be set dynamically by theme context -->
+    <meta name="theme-color" content="#1976d2" id="theme-color-meta" />
+
+    <!-- Apple specific meta tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="RVMT" />
+
+    <title>React Vite MaterialUI Template</title>
+
+    <!-- Critical CSS will be inlined by Vite -->
+    <!-- Vendor JS will be preloaded by Vite automatically -->
+
+    <!-- PWA manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Icons -->
+    <link rel="apple-touch-icon" href="/pwa-192x192.svg" />
+
+    <!-- DNS prefetch for potential external resources -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+
+    <!-- Preconnect to improve loading performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Theme detection script to prevent flash -->
+    <script>
+      ;(function () {
+        const savedTheme = localStorage.getItem('theme-mode')
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        const theme = savedTheme || (prefersDark ? 'dark' : 'light')
+
+        // Set document attributes
+        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme = theme
+
+        // Set dynamic theme color for PWA
+        const themeColorMeta = document.getElementById('theme-color-meta')
+        if (themeColorMeta) {
+          // Light theme: primary blue, Dark theme: lighter blue
+          const themeColor = theme === 'dark' ? '#90caf9' : '#1976d2'
+          themeColorMeta.setAttribute('content', themeColor)
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

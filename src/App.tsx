@@ -1,8 +1,7 @@
-import { CssBaseline } from '@mui/material'
-import { createTheme, ThemeProvider } from '@mui/material/styles'
-
 import { Provider } from 'react-redux'
 import { RouterProvider } from 'react-router-dom'
+
+import { createTheme, CssBaseline, ThemeProvider } from '@/components/mui'
 
 import { store } from './lib/redux'
 import { router } from './routers'

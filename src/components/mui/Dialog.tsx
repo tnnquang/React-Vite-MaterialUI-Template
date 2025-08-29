@@ -20,6 +20,8 @@ import type { DialogProps as MuiDialogProps } from '@mui/material/Dialog'
 import { styled } from '@mui/material/styles'
 import type { TransitionProps } from '@mui/material/transitions'
 
+import { MdClose } from '@/components/icons'
+
 // Transition components
 const SlideTransition = forwardRef<unknown, TransitionProps & { children: ReactElement }>(
   function Transition(props, ref) {
@@ -341,7 +343,7 @@ export function Dialog({
             {headerActions}
             {showCloseButton && !persistent && (
               <IconButton onClick={handleCloseButtonClick} size='small' sx={{ ml: 1 }}>
-                ✕
+                <MdClose size={18} />
               </IconButton>
             )}
           </HeaderActions>

@@ -2,16 +2,22 @@
 import type { ReactNode } from 'react'
 import { createContext, useEffect, useState } from 'react'
 
-import { CssBaseline } from '@mui/material'
-import type { PaletteMode, Theme } from '@mui/material'
-import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles'
-import { createTheme } from '@mui/material/styles'
+import { createTheme, CssBaseline, ThemeProvider as MuiThemeProvider } from '@/components/mui'
+import type { PaletteMode, Theme } from '@/components/mui'
 
 import { useLocalStorage } from '../hooks/use-storage'
 
+// Detect system theme preference
+function getSystemTheme(): PaletteMode {
+  if (typeof window !== 'undefined') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  return 'light'
+}
+
 // Theme configuration
-const createAppTheme = (mode: PaletteMode): Theme =>
-  createTheme({
+function createAppTheme(mode: PaletteMode): Theme {
+  return createTheme({
     palette: {
       mode,
       primary: {
@@ -23,6 +29,10 @@ const createAppTheme = (mode: PaletteMode): Theme =>
       background: {
         default: mode === 'light' ? '#fafafa' : '#121212',
         paper: mode === 'light' ? '#ffffff' : '#1e1e1e'
+      },
+      text: {
+        primary: mode === 'light' ? '#000000' : '#ffffff',
+        secondary: mode === 'light' ? '#666666' : '#b3b3b3'
       }
     },
     typography: {
@@ -74,6 +84,7 @@ const createAppTheme = (mode: PaletteMode): Theme =>
       }
     }
   })
+}
 
 interface ThemeContextType {
   theme: Theme
@@ -89,13 +100,42 @@ interface ThemeProviderProps {
   defaultMode?: PaletteMode
 }
 
-export function ThemeProvider({ children, defaultMode = 'light' }: ThemeProviderProps): ReactNode {
-  const [mode, setMode] = useLocalStorage<PaletteMode>('theme-mode', defaultMode)
+export function ThemeProvider({ children, defaultMode }: ThemeProviderProps): ReactNode {
+  // Use system theme as fallback if no default provided
+  const systemTheme = getSystemTheme()
+  const initialMode = defaultMode || systemTheme
+
+  const [mode, setMode] = useLocalStorage<PaletteMode>('theme-mode', initialMode)
   const [theme, setTheme] = useState(() => createAppTheme(mode))
 
   useEffect(() => {
     setTheme(createAppTheme(mode))
+
+    // Update document attributes for CSS-in-JS and external stylesheets
+    document.documentElement.setAttribute('data-theme', mode)
+    document.documentElement.style.colorScheme = mode
+
+    // Update theme-color meta tag for mobile browsers
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', mode === 'light' ? '#1976d2' : '#90caf9')
+    }
   }, [mode])
+
+  // Listen for system theme changes
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e: MediaQueryListEvent) => {
+      // Only auto-switch if user hasn't manually set a preference
+      const hasManualPreference = localStorage.getItem('theme-mode')
+      if (!hasManualPreference) {
+        setMode(e.matches ? 'dark' : 'light')
+      }
+    }
+
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [setMode])
 
   function toggleTheme() {
     setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'))

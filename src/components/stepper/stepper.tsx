@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { useMediaQuery } from '@mui/material'
+import { useMediaQuery } from '@/components/mui'
 
 import { MuiStepperComponents, type MuiStepperProps, useTheme } from '../mui'
 

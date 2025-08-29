@@ -1,38 +1,34 @@
-import js from '@eslint/js'
+import { configs } from '@eslint/js';
+import tnnquangEslint from '@tnnquang/eslint'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import eslintPluginPrettier from 'eslint-plugin-prettier'
 import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import { configs } from 'eslint-plugin-react-hooks';
+import { configs } from 'eslint-plugin-react-refresh';
 import { globalIgnores } from 'eslint/config'
-import globals from 'globals'
-import tseslint from 'typescript-eslint'
+import { browser } from 'globals';
+import { config, configs, plugin } from 'typescript-eslint';
 
-import customPlugin from './eslint-custom/index.js'
-
-export default tseslint.config([
+export default config([
   globalIgnores(['dist']),
   {
     files: ['**/*.{ts,tsx,js,jsx,mdx}'],
     extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs['recommended-latest'],
-      reactRefresh.configs.vite,
+      configs.recommended,
+      configs.recommended,
+      configs['recommended-latest'],
+      configs.vite,
       eslintConfigPrettier
     ],
     plugins: {
       prettier: eslintPluginPrettier,
-      plugins: {
-        react,
-        '@typescript-eslint': tseslint.plugin,
-
-        custom: customPlugin
-      }
+      react,
+      '@typescript-eslint': plugin,
+      '@tnnquang/eslint': tnnquangEslint
     },
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser
+      globals: browser
     },
     rules: {
       'prettier/prettier': [
@@ -49,7 +45,9 @@ export default tseslint.config([
           jsxSingleQuote: true
         }
       ],
-      'react-refresh/only-export-components': 'warn'
+      'react-refresh/only-export-components': 'warn',
+      '@tnnquang/eslint/no-arrow-components': 'error',
+      '@tnnquang/eslint/no-namespace-import': 'error'
     }
   },
   {
@@ -70,7 +68,9 @@ export default tseslint.config([
       'src/service-worker.js',
       'src/.umi-test/**',
       './script/**',
-      'tests/**'
+      'tests/**',
+      'src/**/**/*.test.tsx',
+      '*.js'
     ]
   }
 ])

@@ -2244,6 +2244,11 @@
   dependencies:
     "@babel/runtime" "^7.12.5"
 
+"@tnnquang/eslint@^0.1.1":
+  version "0.1.1"
+  resolved "https://registry.yarnpkg.com/@tnnquang/eslint/-/eslint-0.1.1.tgz#b8ab8724a6ba8692917ddbe71904f2ec1c6e9478"
+  integrity sha512-N7KKCIxo653Z+iPyEtI8R8SXXfKy/I8PBLN3lPkOKDsDlO29u5C3E6XePLKfhtDSHEEIciI6F5Gh9W8+Q4wI+A==
+
 "@trivago/prettier-plugin-sort-imports@^5.2.2":
   version "5.2.2"
   resolved "https://registry.yarnpkg.com/@trivago/prettier-plugin-sort-imports/-/prettier-plugin-sort-imports-5.2.2.tgz#38983f0b83490a0a7d974a6f1e409fb4bf678d02"
@@ -5716,6 +5721,11 @@ react-helmet-async@^2.0.5:
     invariant "^2.2.4"
     react-fast-compare "^3.2.2"
     shallowequal "^1.1.0"
+
+react-icons@^5.5.0:
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/react-icons/-/react-icons-5.5.0.tgz#8aa25d3543ff84231685d3331164c00299cdfaf2"
+  integrity sha512-MEFcXdkP3dLo8uumGI5xN3lDFNsRtrjbOEKDLD7yv76v4wpnEq2Lt2qeHaQOr34I/wPN3s3+N08WkQ+CW37Xiw==
 
 react-is@^16.13.1, react-is@^16.7.0:
   version "16.13.1"

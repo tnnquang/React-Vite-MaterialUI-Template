@@ -1,6 +1,6 @@
-import { AppBar, Box, Container, Toolbar, Typography } from '@mui/material'
-
 import { Outlet } from 'react-router-dom'
+
+import { AppBar, Box, Container, Toolbar, Typography } from '@/components/mui'
 
 export function RootLayout() {
   return (

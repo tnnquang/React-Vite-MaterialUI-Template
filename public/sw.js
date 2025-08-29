@@ -2,9 +2,14 @@ const CACHE_NAME = 'hddt-cache-v1'
 const API_CACHE_NAME = 'hddt-api-cache-v1'
 const RUNTIME_CACHE_NAME = 'hddt-runtime-cache-v1'
 const PAGES_CACHE_NAME = 'hddt-pages-cache-v1'
+const BACKGROUND_SYNC_TAG = 'background-sync'
+const NOTIFICATION_TAG = 'app-notification'
 
 // App version - được cập nhật tự động khi build
 const APP_VERSION = '%VERSION%'
+
+// Background tasks queue
+const backgroundTasks = []
 
 // Static assets to cache
 const STATIC_ASSETS = [
@@ -388,7 +393,163 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'GET_VERSION') {
     event.ports[0].postMessage({ version: APP_VERSION })
   }
+
+  // Handle background task registration
+  if (event.data && event.data.type === 'REGISTER_BACKGROUND_TASK') {
+    const { taskId, payload, endpoint } = event.data
+    backgroundTasks.push({ taskId, payload, endpoint, timestamp: Date.now() })
+
+    // Try to sync immediately if online
+    if (navigator.onLine) {
+      processBackgroundTasks()
+    } else {
+      // Register for background sync when online
+      self.registration.sync.register(BACKGROUND_SYNC_TAG).catch(console.error)
+    }
+  }
 })
+
+// Push notification handler
+self.addEventListener('push', (event) => {
+  console.log('[SW] Push notification received')
+
+  if (!event.data) {
+    return
+  }
+
+  try {
+    const data = event.data.json()
+    const options = {
+      body: data.body || 'Bạn có thông báo mới',
+      icon: data.icon || '/pwa-192x192.svg',
+      badge: data.badge || '/pwa-192x192.svg',
+      image: data.image,
+      tag: data.tag || NOTIFICATION_TAG,
+      renotify: true,
+      requireInteraction: data.requireInteraction || false,
+      actions: data.actions || [
+        {
+          action: 'view',
+          title: 'Xem chi tiết',
+          icon: '/pwa-192x192.svg'
+        },
+        {
+          action: 'close',
+          title: 'Đóng',
+          icon: '/pwa-192x192.svg'
+        }
+      ],
+      data: {
+        url: data.url || '/',
+        timestamp: Date.now(),
+        ...data.data
+      }
+    }
+
+    event.waitUntil(self.registration.showNotification(data.title || 'Thông báo', options))
+  } catch (error) {
+    console.error('[SW] Error handling push notification:', error)
+  }
+})
+
+// Notification click handler
+self.addEventListener('notificationclick', (event) => {
+  console.log('[SW] Notification clicked:', event.notification.tag)
+
+  event.notification.close()
+
+  if (event.action === 'close') {
+    return
+  }
+
+  const urlToOpen = event.notification.data?.url || '/'
+
+  event.waitUntil(
+    clients
+      .matchAll({
+        type: 'window',
+        includeUncontrolled: true
+      })
+      .then((clientList) => {
+        // Try to focus existing window
+        for (const client of clientList) {
+          if (client.url === urlToOpen && 'focus' in client) {
+            return client.focus()
+          }
+        }
+
+        // Open new window if none exists
+        if (clients.openWindow) {
+          return clients.openWindow(urlToOpen)
+        }
+      })
+  )
+})
+
+// Background sync handler
+self.addEventListener('sync', (event) => {
+  console.log('[SW] Background sync triggered:', event.tag)
+
+  if (event.tag === BACKGROUND_SYNC_TAG) {
+    event.waitUntil(processBackgroundTasks())
+  }
+})
+
+// Process background tasks
+async function processBackgroundTasks() {
+  console.log('[SW] Processing background tasks, queue length:', backgroundTasks.length)
+
+  const tasksToProcess = [...backgroundTasks]
+  backgroundTasks.length = 0 // Clear the queue
+
+  for (const task of tasksToProcess) {
+    try {
+      const response = await fetch(task.endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(task.payload)
+      })
+
+      if (response.ok) {
+        console.log('[SW] Background task completed:', task.taskId)
+
+        // Notify the main thread about completion
+        const clients = await self.clients.matchAll()
+        clients.forEach((client) => {
+          client.postMessage({
+            type: 'BACKGROUND_TASK_COMPLETED',
+            taskId: task.taskId,
+            result: 'success'
+          })
+        })
+      } else {
+        throw new Error(`HTTP ${response.status}`)
+      }
+    } catch (error) {
+      console.error('[SW] Background task failed:', task.taskId, error)
+
+      // Re-queue failed tasks (max 3 retries)
+      if (!task.retries || task.retries < 3) {
+        backgroundTasks.push({
+          ...task,
+          retries: (task.retries || 0) + 1
+        })
+      } else {
+        // Notify failure after max retries
+        const clients = await self.clients.matchAll()
+        clients.forEach((client) => {
+          client.postMessage({
+            type: 'BACKGROUND_TASK_FAILED',
+            taskId: task.taskId,
+            error: error.message
+          })
+        })
+      }
+    }
+  }
+}
 
 // Broadcast update to clients when new version is available
 self.addEventListener('controllerchange', () => {
